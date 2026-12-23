@@ -1,10 +1,11 @@
 import os
 
 import requests
-from supervisely.io.fs import download, file_exists, silent_remove, unpack_archive
+from supervisely.io.fs import download, file_exists, remove_junk_from_dir, silent_remove
 
 import globals as g
 import init_ui_progress
+from safe_archive import extract_archive
 
 
 def download_kitty(link, save_path, file_name, app_logger):
@@ -17,8 +18,8 @@ def download_kitty(link, save_path, file_name, app_logger):
         download(link, save_path, cache=g.my_app.cache, progress=progress_cb)
         init_ui_progress.reset_progress(g.api, g.task_id)
         app_logger.info(f"{file_name} has been successfully downloaded")
-    unpack_archive(save_path, g.kitti_base_dir, remove_junk=True)
-    # shutil.unpack_archive(save_path, g.kitti_base_dir, format="zip")
+    extract_archive(save_path, g.kitti_base_dir)
+    remove_junk_from_dir(g.kitti_base_dir)
     silent_remove(save_path)
 
 
@@ -90,5 +91,6 @@ def start(state, app_logger):
             app_logger.info(
                 f'"{os.path.basename(os.path.normpath(remote_dir))}" has been successfully downloaded'
             )
-        unpack_archive(local_archive, g.kitti_base_dir)
+        extract_archive(local_archive, g.kitti_base_dir)
+        remove_junk_from_dir(g.kitti_base_dir)
         silent_remove(local_archive)
